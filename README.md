@@ -1,204 +1,264 @@
-# 📚 StudyBuddy AI
+# ✨ Mini AI Assistant
 
-**Your personal AI-powered study assistant.**
+A simple AI-powered chat application built with **HTML, Tailwind CSS, Vanilla JavaScript, Node.js, and Express**.
 
-StudyBuddy AI is a simple chatbot that helps students understand lessons, explore new topics, and get answers to their study questions using Artificial Intelligence.
+The project demonstrates how to integrate Large Language Models (LLMs) into a web application, manage conversation history, switch between AI providers, and build voice interaction features.
 
-Built with **HTML, CSS, JavaScript, Node.js, Express, and the Gemini API**, this project demonstrates how to integrate an LLM (Large Language Model) into a simple web application.
+## 🚀 Features
 
----
+- **AI Chat:** Send questions and receive AI-generated answers.
+- **Conversation History:** Maintain multi-turn conversations using browser `localStorage`.
+- **Multiple AI Providers:** Support for Google Gemini, OpenAI, and Anthropic Claude.
+- **Provider Selection:** Choose an available AI provider from the interface.
+- **Voice Input:** Convert spoken questions into text using the browser's Speech Recognition API.
+- **Voice Output:** Read AI responses aloud using the Speech Synthesis API.
+- **New Chat:** Start a fresh conversation and clear saved history.
+- **Backend API:** Communicate securely with AI providers through an Express server.
+- **Input Validation:** Validate incoming messages on the server.
+- **Timeout Handling:** Stop waiting for requests that take too long.
+- **Error Handling:** Display helpful error messages when requests fail.
 
-## ✨ Features
-
-- 💬 **AI Chat:** Ask questions and receive AI-generated answers.
-- 🎓 **Study Assistant:** Get simple explanations of educational topics.
-- ⚡ **Real-time Requests:** Send questions and receive responses through an API.
-- 🎨 **Simple Interface:** Clean and beginner-friendly chat design.
-- 🔒 **Secure API Key Handling:** The API key stays on the backend, not in frontend JavaScript.
-
----
-
-## 🛠️ Technologies Used
+## 🛠️ Technologies
 
 | Technology | Purpose |
 |---|---|
-| HTML5 | Web page structure |
-| CSS3 | Application styling |
-| JavaScript | Frontend interactions |
+| HTML5 | Application structure |
+| Tailwind CSS | Styling and responsive layout |
+| Vanilla JavaScript | Frontend functionality |
 | Node.js | Backend runtime |
-| Express.js | Backend server and API |
-| Gemini API | AI-generated responses |
-| dotenv | Environment variable management |
-
----
+| Express.js | REST API |
+| Google Gemini API | AI responses |
+| OpenAI API | Alternative AI provider |
+| Anthropic API | Alternative AI provider |
+| localStorage | Save conversation history |
+| Web Speech API | Voice input and output |
 
 ## 📁 Project Structure
 
 ```text
-StudyBuddy-AI/
+mini-ai-assistant/
 │
 ├── public/
 │   ├── index.html
-│   ├── style.css
 │   └── script.js
 │
-├── server.js
+├── services/
+│   └── ai.js
+│
+├── .env
+├── .env.example
+├── .gitignore
 ├── package.json
 ├── package-lock.json
-├── .env
-├── .gitignore
+├── server.js
 └── README.md
 ```
 
----
-
-## 🚀 Getting Started
-
-Follow these steps to run StudyBuddy AI on your computer.
+## ⚙️ Installation
 
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-```
-
-Move into the project folder:
-
-```bash
-cd StudyBuddy-AI
+git clone YOUR_REPOSITORY_URL
+cd mini-ai-assistant
 ```
 
 ### 2. Install dependencies
-
-Make sure you have Node.js 18 or newer installed.
-
-Run:
 
 ```bash
 npm install
 ```
 
-### 3. Configure your API key
+If you haven't created `package.json` yet, initialize the project and install the required packages:
 
-Create a `.env` file in the root directory.
+```bash
+npm init -y
+npm install express dotenv
+```
 
-Add your AI provider's API configuration:
+### 3. Configure environment variables
+
+Create a `.env` file in the root directory:
 
 ```env
 PORT=3000
-LLM_API_KEY=your_api_key_here
-LLM_MODEL=your_model_name
-LLM_API_URL=your_api_endpoint
+
+DEFAULT_PROVIDER=gemini
+
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=your_gemini_model_id
+
+OPENAI_API_KEY=
+OPENAI_MODEL=
+
+ANTHROPIC_API_KEY=
+ANTHROPIC_MODEL=
 ```
 
-You can obtain a Gemini API key from:
+Add the API keys for the providers you intend to use.
 
-[Google AI Studio](https://aistudio.google.com/apikey)
-
-Use a model and endpoint supported by your chosen provider.
+**Important:** API keys must remain on the backend. Never place them in frontend JavaScript or commit your `.env` file to GitHub.
 
 ### 4. Start the application
+
+Development mode:
+
+```bash
+npm run dev
+```
+
+Or normal mode:
 
 ```bash
 npm start
 ```
 
-### 5. Open the application
-
-Visit:
-
-[http://localhost:3000](http://localhost:3000)
-
-That's it! 🎉 You can now start chatting with StudyBuddy AI.
-
----
-
-## 🔐 Important: Protect Your API Key
-
-Never upload your `.env` file or API key to GitHub.
-
-Create a `.gitignore` file in your project root and add:
-
-```gitignore
-node_modules/
-.env
-```
-
-If you accidentally publish an API key, revoke it and generate a new one.
-
----
-
-## 🧠 How It Works
-
-StudyBuddy AI uses a simple client-server architecture:
-
-1. The student enters a question in the chat interface.
-2. JavaScript sends the question to the Express backend.
-3. The backend sends the question to the AI API.
-4. The AI generates a response.
-5. The backend returns the answer to the frontend.
-6. The answer appears in the chat interface.
+Open your browser:
 
 ```text
-Student
-   |
-   v
-HTML / CSS / JavaScript
-   |
-   v
-Express Backend
-   |
-   v
-Gemini API
-   |
-   v
-AI Response
-   |
-   v
-Chat Interface
+http://localhost:3000
 ```
 
----
+## 🔑 Getting API Keys
 
-## 🎯 Learning Objectives
+You can obtain API keys from the following platforms:
 
-This project is also a practical introduction to building AI-powered applications.
+- **Google Gemini:** https://aistudio.google.com/
+- **OpenAI:** https://platform.openai.com/api-keys
+- **Anthropic:** https://console.anthropic.com/
 
-By exploring this project, you can learn how to:
+API usage may require billing or have usage limits. API billing is separate from consumer chatbot subscriptions.
 
-- Build a chatbot interface using HTML, CSS, and JavaScript.
-- Create a backend using Node.js and Express.
-- Send and receive HTTP requests using `fetch()`.
-- Connect an application to an LLM API.
-- Write system prompts to customize AI behavior.
-- Debug and improve an AI-powered application.
+## 🎙️ Voice Assistant
 
----
+The application uses two browser APIs:
 
-## 💡 Ideas for Improvements
+### Speech Recognition
 
-Want to take StudyBuddy AI further? Here are some ideas:
+Converts the user's voice into text.
 
-- [ ] Add a Clear Chat button.
-- [ ] Add a typing animation while the AI responds.
-- [ ] Allow users to choose the assistant's personality.
-- [ ] Add a dark mode.
-- [ ] Add conversation history.
-- [ ] Add a feature that generates quizzes.
-- [ ] Add a feature that summarizes lessons.
+```javascript
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+```
 
-Feel free to experiment and make it your own!
+### Speech Synthesis
 
-## 👨‍💻 Author
+Converts the AI response into spoken audio.
 
-**Hassan Akbad**
+```javascript
+const speech = new SpeechSynthesisUtterance(answer);
 
-Built as a practical project for the workshop:
+speech.lang = "en-US";
 
-**Building with AI: From Coding Assistants to AI Features**
+speechSynthesis.speak(speech);
+```
 
----
+The language selector supports:
 
-⭐ If you find this project useful, consider giving the repository a star!
+- English (`en-US`)
+- French (`fr-FR`)
+- Moroccan Arabic (`ar-MA`)
 
-**Happy coding! 🚀**
+Browser and device support for speech recognition and available speech voices may vary.
+
+## 🧠 Multiple AI Providers
+
+The backend uses a provider adapter architecture:
+
+```javascript
+export const providers = {
+  gemini: askGemini,
+  openai: askOpenAI,
+  claude: askClaude
+};
+```
+
+Each provider has its own API integration, but the frontend communicates with the same Express endpoint:
+
+```text
+POST /api/chat
+```
+
+This makes it easier to switch providers without rewriting the frontend.
+
+## 🔌 API Endpoint
+
+### POST `/api/chat`
+
+Example request:
+
+```json
+{
+  "provider": "gemini",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Explain JavaScript promises."
+    }
+  ]
+}
+```
+
+Example response:
+
+```json
+{
+  "answer": "A JavaScript Promise represents..."
+}
+```
+
+The backend validates the request, selects the configured provider, and returns the generated answer.
+
+## 🛡️ Security and Reliability
+
+The project includes:
+
+- Server-side API key management.
+- Request body size limits.
+- Message validation.
+- Conversation length limits.
+- Request timeout handling.
+- Error handling for unavailable AI services.
+
+AI providers can still return errors such as `429` or `503` when usage limits are reached or their services experience high demand.
+
+## 📚 Learning Objectives
+
+This project is designed to demonstrate:
+
+1. How to connect an application to an LLM API.
+2. How to send prompts and receive AI-generated responses.
+3. How to manage multi-turn conversation history.
+4. How to structure integrations for multiple AI providers.
+5. How to implement voice input and output.
+6. How to validate requests and handle API errors.
+7. How to build an AI-powered feature using a traditional web stack.
+
+## 🔮 Future Improvements
+
+Possible extensions include:
+
+- Streaming AI responses.
+- Persistent conversations using PostgreSQL.
+- User authentication.
+- Conversation management.
+- Smart search over application data.
+- Improved voice controls.
+- Markdown rendering for AI responses.
+- Conversation export.
+
+## ⚠️ Notes
+
+- Node.js 20 or later is recommended.
+- Tailwind's browser CDN is convenient for prototypes and workshops; use a proper Tailwind build setup for production.
+- Speech recognition may require an internet connection and browser permission.
+- The application needs at least one valid AI provider API key.
+- The current project stores conversation history in the browser, not in a shared database.
+
+## 👨‍💻 Project Purpose
+
+Mini AI Assistant is an educational project for learning how to integrate AI into modern web applications using familiar frontend and backend technologies.
+
+**Built with HTML, Tailwind CSS, JavaScript, Node.js, Express, and AI APIs.**
