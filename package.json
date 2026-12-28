@@ -1,15 +1,13 @@
-
 {
-  "name": "mini-ai-study-assistant",
+  "name": "mini-ai-assistant",
   "version": "1.0.0",
-  "description": "A simple AI study assistant",
-  "main": "server.js",
+  "type": "module",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js"
   },
   "dependencies": {
     "dotenv": "^16.4.7",
-    "express": "^4.21.2"
+    "express": "^5.1.0"
   }
 }

@@ -1,92 +1,121 @@
+import express from "express";
+import dotenv from "dotenv";
+import { providers } from "./services/ai.js";
 
-require("dotenv").config();
-
-const express = require("express");
-const path = require("path");
+dotenv.config();
 
 const app = express();
+const PORT = process.env.PORT;
 
-app.use(express.json());
-app.use(express.static(path.join(__dirname, "public")));
+// Middleware
+app.use(express.json({ limit: "20kb" }));
+app.use(express.static("public"));
 
-// Receive a question and ask the AI
+// Only expose providers that have configured API keys
+function getAvailableProviders() {
+  const available = [];
+
+  if (process.env.GEMINI_API_KEY) {
+    available.push("gemini");
+  }
+
+  if (process.env.OPENAI_API_KEY) {
+    available.push("openai");
+  }
+
+  if (process.env.ANTHROPIC_API_KEY) {
+    available.push("claude");
+  }
+
+  return available;
+}
+
+// Tell the frontend which providers can be selected
+app.get("/api/providers", (req, res) => {
+  const available = getAvailableProviders();
+
+  res.json({
+    providers: available,
+    defaultProvider: process.env.DEFAULT_PROVIDER || "gemini"
+  });
+});
+
+// Chat endpoint
 app.post("/api/chat", async (req, res) => {
-  try {
-    const question = req.body.question;
+  const { messages, provider } = req.body;
 
-    if (!question || !question.trim()) {
-      return res.status(400).json({
-        error: "Please enter a question."
-      });
-    }
-
-    if (
-      !process.env.LLM_API_KEY ||
-      !process.env.LLM_MODEL ||
-      !process.env.LLM_API_URL ||
-      process.env.LLM_API_KEY === "your_api_key_here"
-    ) {
-      return res.status(500).json({
-        error: "Please configure your AI API settings in the .env file."
-      });
-    }
-
-    const response = await fetch(process.env.LLM_API_URL, {
-      method: "POST",
-
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${process.env.LLM_API_KEY}`
-      },
-
-      body: JSON.stringify({
-        model: process.env.LLM_MODEL,
-
-        messages: [
-          {
-            role: "system",
-            content: "You are a friendly study assistant. Explain topics clearly and simply. Help students understand rather than just memorize."
-          },
-          {
-            role: "user",
-            content: question
-          }
-        ]
-      })
+  // Validate provider
+  if (
+    typeof provider !== "string" ||
+    !Object.hasOwn(providers, provider)
+  ) {
+    return res.status(400).json({
+      error: "Invalid AI provider."
     });
+  }
 
-    const data = await response.json();
+  // Validate conversation
+  if (
+    !Array.isArray(messages) ||
+    messages.length === 0 ||
+    messages.length > 20
+  ) {
+    return res.status(400).json({
+      error: "Invalid conversation history."
+    });
+  }
 
-    if (!response.ok) {
-      console.error("AI API error:", data);
+  // Validate every message
+  const validMessages = messages.every(message => {
+    return (
+      message &&
+      ["user", "assistant"].includes(message.role) &&
+      typeof message.content === "string" &&
+      message.content.trim().length > 0 &&
+      message.content.length <= 1000
+    );
+  });
 
-      return res.status(502).json({
-        error: "The AI service could not answer. Check your API settings."
-      });
-    }
+  if (!validMessages) {
+    return res.status(400).json({
+      error: "One or more messages are invalid."
+    });
+  }
 
-    const answer = data.choices?.[0]?.message?.content;
+  // The newest message should come from the user
+  if (messages[messages.length - 1].role !== "user") {
+    return res.status(400).json({
+      error: "The latest message must be from the user."
+    });
+  }
 
-    if (!answer) {
-      return res.status(502).json({
-        error: "The AI returned an empty answer."
-      });
-    }
+  // Check that the selected provider has an API key
+  if (!getAvailableProviders().includes(provider)) {
+    return res.status(400).json({
+      error: "This provider is not configured on the server."
+    });
+  }
 
-    res.json({ answer });
+  try {
+    // Select the provider function
+    const askAI = providers[provider];
+
+    // Ask the AI and wait for the answer
+    const answer = await askAI(messages);
+
+    // Send the answer to the frontend
+    return res.json({ answer });
 
   } catch (error) {
-    console.error("Server error:", error);
+    console.error("Chat error:", error.message);
 
-    res.status(500).json({
-      error: "Something went wrong. Please try again."
+    return res.status(502).json({
+      error: "The AI service is unavailable. Please try again."
     });
   }
 });
 
-// Start the server
-const PORT = process.env.PORT;
-
+// Start server
 app.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
+  console.log(`Mini AI Assistant running at http://localhost:${PORT}`);
 });
